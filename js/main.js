@@ -169,19 +169,28 @@ function handleForm(e) {
     return;
   }
 
+  const i18n = window.GirTorI18n;
+  const isEn = i18n && i18n.getLang() === 'en';
+  const t = function (key, fallback) { return i18n ? i18n.t(key, fallback) : fallback; };
+
   const originalText = btn.textContent;
-  btn.textContent = 'Generando solicitud…';
+  btn.textContent = t('form.sending', 'Generando solicitud…');
   btn.disabled = true;
 
-  const msg =
-    `*SOLICITUD DE CONSULTA JURÍDICA*%0A%0A` +
-    `👤 *Nombre:* ${encodeURIComponent(nombre)}%0A` +
-    `📞 *Contacto:* ${encodeURIComponent(contacto)}%0A` +
-    `⚖️ *Materia:* ${encodeURIComponent(area)}%0A` +
-    `📝 *Síntesis:* ${encodeURIComponent(caso || 'Deseo solicitar atención jurídica.')}`;
+  const msg = isEn
+    ? `*LEGAL CONSULTATION REQUEST*%0A%0A` +
+      `👤 *Name:* ${encodeURIComponent(nombre)}%0A` +
+      `📞 *Contact:* ${encodeURIComponent(contacto)}%0A` +
+      `⚖️ *Matter:* ${encodeURIComponent(area)}%0A` +
+      `📝 *Summary:* ${encodeURIComponent(caso || 'I would like to request legal assistance.')}`
+    : `*SOLICITUD DE CONSULTA JURÍDICA*%0A%0A` +
+      `👤 *Nombre:* ${encodeURIComponent(nombre)}%0A` +
+      `📞 *Contacto:* ${encodeURIComponent(contacto)}%0A` +
+      `⚖️ *Materia:* ${encodeURIComponent(area)}%0A` +
+      `📝 *Síntesis:* ${encodeURIComponent(caso || 'Deseo solicitar atención jurídica.')}`;
 
   setTimeout(() => {
-    btn.textContent = '✓ Abriendo WhatsApp…';
+    btn.textContent = t('form.opening', '✓ Abriendo WhatsApp…');
     window.open(`https://wa.me/${targetPhone}?text=${msg}`, '_blank', 'noopener');
     setTimeout(() => {
       btn.textContent = originalText;
@@ -314,15 +323,15 @@ window.handleForm = handleForm;
 /* ── ScrollPortraitWall Animation & Grid Generation ── */
 (function () {
   const photos = [
-    { name: 'Sala de Juntas', role: 'Santa Fe, Ciudad de México', src: 'assets/fto1.jpeg' },
-    { name: 'Defensa Corporativa', role: 'Estrategia Jurídica', src: 'assets/fto.2.jpeg' },
-    { name: 'Espacios de Análisis', role: 'Atención Personalizada', src: 'assets/fto3.jpeg' },
-    { name: 'Consultoría Especializada', role: 'Rigor Técnico', src: 'assets/fto5.jpeg' },
-    { name: 'Alcance Nacional', role: 'República Mexicana', src: 'assets/fto6.jpeg' },
-    { name: 'Sede Corporativa', role: 'Park Plaza Santa Fe', src: 'assets/fto7.jpeg' },
-    { name: 'Área Operativa', role: 'Atención Jurídica', src: 'assets/fto9.jpeg' },
-    { name: 'Despacho Privado', role: 'Asesoría Confidencial', src: 'assets/fto10.jpeg' },
-    { name: 'Torre Corporativa', role: 'Lomas de Santa Fe', src: 'assets/fto8.jpeg' }
+    { nk: 'spw.p1.name', rk: 'spw.p1.role', name: 'Sala de Juntas', role: 'Santa Fe, Ciudad de México', src: 'assets/fto1.jpeg' },
+    { nk: 'spw.p2.name', rk: 'spw.p2.role', name: 'Defensa Corporativa', role: 'Estrategia Jurídica', src: 'assets/fto.2.jpeg' },
+    { nk: 'spw.p3.name', rk: 'spw.p3.role', name: 'Espacios de Análisis', role: 'Atención Personalizada', src: 'assets/fto3.jpeg' },
+    { nk: 'spw.p4.name', rk: 'spw.p4.role', name: 'Consultoría Especializada', role: 'Rigor Técnico', src: 'assets/fto5.jpeg' },
+    { nk: 'spw.p5.name', rk: 'spw.p5.role', name: 'Alcance Nacional', role: 'República Mexicana', src: 'assets/fto6.jpeg' },
+    { nk: 'spw.p6.name', rk: 'spw.p6.role', name: 'Sede Corporativa', role: 'Park Plaza Santa Fe', src: 'assets/fto7.jpeg' },
+    { nk: 'spw.p7.name', rk: 'spw.p7.role', name: 'Área Operativa', role: 'Atención Jurídica', src: 'assets/fto9.jpeg' },
+    { nk: 'spw.p8.name', rk: 'spw.p8.role', name: 'Despacho Privado', role: 'Asesoría Confidencial', src: 'assets/fto10.jpeg' },
+    { nk: 'spw.p9.name', rk: 'spw.p9.role', name: 'Torre Corporativa', role: 'Lomas de Santa Fe', src: 'assets/fto8.jpeg' }
   ];
 
   const gridContainer = document.getElementById('spwGrid');
@@ -364,14 +373,17 @@ window.handleForm = handleForm;
         cellDiv.className = 'spw-cell' + (isSingleWide ? ' spw-cell--wide' : '');
 
         const p = photos[photoIdx];
+        const i18n = window.GirTorI18n;
+        const pName = i18n ? i18n.t(p.nk, p.name) : p.name;
+        const pRole = i18n ? i18n.t(p.rk, p.role) : p.role;
         const origin = isSingleWide ? 'center center' : (ci < cols / 2 ? 'right bottom' : 'left bottom');
 
         cellDiv.innerHTML = `
           <div class="spw-item" style="transform-origin: ${origin}; transform: scale(0.92);">
-            <img src="${p.src}" alt="${p.name}" class="spw-img" loading="lazy" decoding="async" />
+            <img src="${p.src}" alt="${pName}" class="spw-img" loading="lazy" decoding="async" />
             <div class="spw-caption">
-              <span class="spw-name">${p.name}</span>
-              <span class="spw-role">${p.role}</span>
+              <span class="spw-name">${pName}</span>
+              <span class="spw-role">${pRole}</span>
             </div>
           </div>
         `;
@@ -439,6 +451,16 @@ window.handleForm = handleForm;
 
   window.addEventListener('resize', renderGrid);
   renderGrid();
+
+  // Re-renderizar con el idioma activo al cambiar ES/EN
+  window.addEventListener('girtor:langchange', function () {
+    if (window.ScrollTrigger) {
+      ScrollTrigger.getAll().forEach(function (st) { st.kill(); });
+    }
+    if (window.gsap) gsap.killTweensOf('.spw-item, #spwHint');
+    currentCols = 0;
+    renderGrid();
+  });
 })();
 
 /* ── Acordeón Metodología & Barra de Progreso ── */
@@ -476,4 +498,43 @@ window.handleForm = handleForm;
       });
     });
   });
+})();
+
+/* ── Localizar mensajes prellenados de los enlaces wa.me según idioma ── */
+(function () {
+  var WA_MSG = {
+    '525616878494': {
+      es: 'Hola, deseo solicitar atención jurídica con GirTor & Asociados, S.C',
+      en: 'Hello, I would like to request legal assistance from GirTor & Associates, S.C'
+    },
+    '528261163940': {
+      es: 'Hola, solicito atención jurídica con la Lic. Femenino.',
+      en: 'Hello, I request legal assistance from counsel (Femenino line).'
+    },
+    '525522604834': {
+      es: 'Hola, solicito atención jurídica con el Lic. Masculino.',
+      en: 'Hello, I request legal assistance from counsel (Masculino line).'
+    }
+  };
+
+  function localizeWaLinks() {
+    var lang = (window.GirTorI18n && GirTorI18n.getLang()) || 'es';
+    document.querySelectorAll('a[href*="wa.me/"]').forEach(function (a) {
+      var href = a.getAttribute('href') || '';
+      if (!a.dataset.waOrig) a.dataset.waOrig = href;
+      var orig = a.dataset.waOrig;
+      var m = orig.match(/wa\.me\/(\d+)/);
+      if (!m || !WA_MSG[m[1]]) return;
+      var base = orig.replace(/([?&])text=[^&]*/, '');
+      var sep = base.indexOf('?') > -1 ? '&' : '?';
+      a.setAttribute('href', base + sep + 'text=' + encodeURIComponent(WA_MSG[m[1]][lang]));
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', localizeWaLinks);
+  } else {
+    localizeWaLinks();
+  }
+  window.addEventListener('girtor:langchange', localizeWaLinks);
 })();
